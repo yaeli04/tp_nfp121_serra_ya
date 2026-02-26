@@ -1,0 +1,170 @@
+plugins {
+    // Apply the java plugin to add support for Java
+    id 'java'
+
+    // Apply the application plugin to add support for building an application
+    id 'application'
+}
+
+group = 'cnam.nfp121'
+version = '1.0'
+
+java {
+    //toolchain {
+        //languageVersion = JavaLanguageVersion.of(17)
+    //}
+        sourceCompatibility = '17'
+}
+
+compileJava.options.encoding = 'UTF-8'
+compileTestJava.options.encoding = 'UTF-8'
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+repositories {
+    mavenCentral()    
+}
+
+allprojects {
+    gradle.projectsEvaluated {
+        tasks.withType(JavaCompile) {
+            options.compilerArgs << "-Xlint:unchecked" << "-Xlint:deprecation"
+        }
+    }
+}
+dependencies {
+    implementation 'org.apache.bcel:bcel:6.5.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+// Uncomment the following to :
+// a) use gradle run to start the software
+// b) build an executable jar
+
+// A mettre dans mark.gradle plutôt, puisqu'on essaie de maintenir un
+// build.gradle identique dans tous les projets.
+
+// mainClassName = 'main class'
+
+// Configuration pour le plugin java
+// jar {
+//    manifest {
+//        attributes "Main-Class": "${mainClassName}"
+//    }
+// }
+
+
+tasks.named('test', Test) {
+    // Use JUnit Platform for unit tests.
+    useJUnitPlatform()
+}
+
+
+// Lancer les tests de notation
+// gradle mark
+/// rapport: ./build/reports/tests/mark/index.html
+// gradle -i (pour voir les affichage directement dans le terminal).
+task mark(type: Test) {
+    // Use JUnit Platform for unit tests.
+    useJUnitPlatform()
+    filter {
+        //include specific method in any of the tests
+        includeTestsMatching("*.Mark*")
+    }
+}
+
+// Avoids warning about gradle-9.0 changes.
+/// Actually needs test suites to really be ported to gradle 9.0
+tasks.mark {
+    testClassesDirs = testing.suites.test.sources.output.classesDirs
+    classpath = testing.suites.test.sources.runtimeClasspath
+}
+
+// Seulement le package question1
+task mark1(type: Test) {
+    // Use JUnit Platform for unit tests.
+    useJUnitPlatform()
+    filter {
+        //include specific method in any of the tests
+        includeTestsMatching("question1*.Mark**")
+    }
+}
+
+tasks.mark1 {
+    testClassesDirs = testing.suites.test.sources.output.classesDirs
+    classpath = testing.suites.test.sources.runtimeClasspath
+}
+
+// Seulement le package question2
+task mark2(type: Test) {
+    // Use JUnit Platform for unit tests.
+    useJUnitPlatform()
+    filter {
+        //include specific method in any of the tests
+        includeTestsMatching("question2*.Mark**")
+    }
+}
+
+tasks.mark2 {
+    testClassesDirs = testing.suites.test.sources.output.classesDirs
+    classpath = testing.suites.test.sources.runtimeClasspath
+}
+
+// Seulement le package question3
+task mark3(type: Test) {
+    // Use JUnit Platform for unit tests.
+    useJUnitPlatform()
+    filter {
+        //include specific method in any of the tests
+        includeTestsMatching("question3*.Mark**")
+    }
+}
+
+tasks.mark3 {
+    testClassesDirs = testing.suites.test.sources.output.classesDirs
+    classpath = testing.suites.test.sources.runtimeClasspath
+}
+
+// Seulement le package question4
+task mark4(type: Test) {
+    // Use JUnit Platform for unit tests.
+    useJUnitPlatform()
+    filter {
+        //include specific method in any of the tests
+        includeTestsMatching("question4*.Mark**")
+    }
+}
+
+tasks.mark4 {
+    testClassesDirs = testing.suites.test.sources.output.classesDirs
+    classpath = testing.suites.test.sources.runtimeClasspath
+}
+
+// Attention si votre projet est ouvert par un IDE pendant que vous
+// faite 'gralde distClean' ça risque de mettre l'IDE dans un état
+// incohérent.
+task distClean {
+  dependsOn("clean")
+  group = 'distribution'
+  doLast {
+    delete "bin"
+    delete ".classpath"
+    delete ".gradle"
+    delete ".nb-gradle"
+    delete ".project"
+    delete ".settings"
+    delete ".vscode"
+    delete '.DS_Store'
+    delete '.idea'
+  }
+}
+// specifics of the TP
+apply from: 'mark.gradle'
+
+application {
+    mainClass = mainJavaClass
+}
+

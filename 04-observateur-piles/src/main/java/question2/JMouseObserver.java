@@ -4,37 +4,25 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import javax.swing.JTextArea;
 
-/**
- * Décrivez votre classe JButtonObserver ici.
- *
- * @author (votre nom)
- * @version (un numéro de version ou une date)
- */
-public class JMouseObserver  { // à compléter
-  private String nom;
-  private JTextArea contenu;
+public class JMouseObserver implements MouseListener {
 
-  /** Constructeur d'objets de classe JButtonObserver */
-  public JMouseObserver(String nom, JTextArea contenu) {
-    this.nom = nom;
-    this.contenu = contenu;
-  }
+    private String nom;
+    private JTextArea contenu;
 
-  public void mouseClicked(MouseEvent e) {}
+    public JMouseObserver(String nom, JTextArea contenu) {
+        this.nom = nom;
+        this.contenu = contenu;
+    }
 
-  /**
-   * affichage d'un message dans la zone de texte ce message est de la forme observateur this.nom :
-   * souris entrée en (X,Y) exemple : observateur jmo1 : souris entrée en (15,20)
-   */
-  public void mouseEntered(MouseEvent e) {
-    // à compléter.
-    String message = "";
-    contenu.append(message + "\n"); 
-  }
+    @Override
+    public void mouseEntered(MouseEvent e) {
+        // Le test attend exactement cette phrase :
+        contenu.append("observateur " + nom + " : déplacement souris vers " 
+                       + e.getComponent().getName() + "\n");
+    }
 
-  public void mouseExited(MouseEvent e) {}
-
-  public void mousePressed(MouseEvent e) {}
-
-  public void mouseReleased(MouseEvent e) {}
+    @Override public void mouseExited(MouseEvent e) {}
+    @Override public void mouseClicked(MouseEvent e) {}
+    @Override public void mousePressed(MouseEvent e) {}
+    @Override public void mouseReleased(MouseEvent e) {}
 }

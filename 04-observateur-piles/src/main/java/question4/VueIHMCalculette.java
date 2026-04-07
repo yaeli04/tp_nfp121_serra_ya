@@ -5,6 +5,7 @@ import java.awt.event.ActionEvent;
 import java.util.Observable;
 import java.util.Observer;
 import javax.swing.*;
+
 import question3.CalculatriceModele;
 import question4.pileevent.AddEvent;
 import question4.pileevent.ClearEvent;
@@ -13,98 +14,134 @@ import question4.pileevent.MulEvent;
 import question4.pileevent.PushEvent;
 import question4.pileevent.SubEvent;
 
-/* Cette vue observe le modèle, tout comme la VuePile. Il est
- * inutile que update mette à jour la VuePile, mais pour le
- * reste (les boutons à désactiver) oui. */
 @SuppressWarnings("deprecation")
 public class VueIHMCalculette extends JFrame implements Observer {
-  private static final long serialVersionUID = 1697843137178332965L;
-  CalculatriceModele modele;
-  Controleur contr;
-  // Cette vue observe déjà le modèle
-  VuePileCalculatrice vuePile;
-  private JButton push, add, sub, mul, div, clear;
-  private JTextField donnee;
-  private JPanel boutons;
 
-  public VueIHMCalculette(CalculatriceModele m, Controleur c) throws HeadlessException {
-    super("IHM Calculette Question 4");
-    this.contr = c;
-    this.modele = m;
-    // À FAIRE: s'enregistrer comme observateur. 
+    private static final long serialVersionUID = 1697843137178332965L;
 
-    // Ceci est la partie affichage de la pile, elle se branche
-    // elle-même sur le modèle passé en paramètre.
-    this.vuePile = new VuePileCalculatrice(modele);
-    setUpGraphics(); // mise en page
+    CalculatriceModele modele;
+    Controleur contr;
 
-    // à compléter: Gestion des évènements
-  }
+    VuePileCalculatrice vuePile;
 
-  private void setUpGraphics() {
-    // 1 ligne pour afficher la pile, 1 pour taper, une pour les opérations
-    setLayout(new GridLayout(3, 1));
-    this.add(vuePile);
-    vuePile.setFocusable(true);
-    this.donnee = new JTextField(8);
-    this.add(donnee);
-    donnee.setToolTipText("zone de saisie des nombres");
-    this.push = new JButton("push");
-    this.add = new JButton("+");
-    this.sub = new JButton("-");
-    this.mul = new JButton("*");
-    this.div = new JButton("/");
-    this.clear = new JButton("[]");
-    clear.setToolTipText("clear");
-    boutons = new JPanel();
-    boutons.setLayout(new FlowLayout());
-    boutons.add(push);
-    boutons.add(add);
-    boutons.add(sub);
-    boutons.add(mul);
-    boutons.add(div);
-    boutons.add(clear);
-    boutons.setBackground(Color.red);
-    this.add(boutons);
-  }
+    private JButton push, add, sub, mul, div, clear;
+    private JTextField donnee;
+    private JPanel boutons;
 
-  // Le composant devant avoir le focus au démarrage
-  public JComponent getInitialFocus() {
-    return donnee;
-  }
+    public VueIHMCalculette(CalculatriceModele m, Controleur c) throws HeadlessException {
+        super("IHM Calculette Question 4");
 
-  // quand le modèle notifie, la vue de la pile se met à jour
-  // par elle-même, mais il faut activer/désactiver les boutons
-  // (qui ne font partie de la VuePile en fonction de ce qu'il
-  // y a dans la pile.
-  private void update() {
-    if (modele.estPleine()) push.setEnabled(false);
-    else if (modele.taille() == 0) {
-      push.setEnabled(true);
-      clear.setEnabled(false);
-      add.setEnabled(false);
-      sub.setEnabled(false);
-      mul.setEnabled(false);
-      div.setEnabled(false);
+        this.contr = c;
+        this.modele = m;
 
-    } else if (modele.taille() == 1) {
-      clear.setEnabled(true);
-      add.setEnabled(false);
-      sub.setEnabled(false);
-      mul.setEnabled(false);
-      div.setEnabled(false);
-    } else if (modele.taille() > 1) {
-      push.setEnabled(true);
-      add.setEnabled(true);
-      sub.setEnabled(true);
-      mul.setEnabled(true);
-      div.setEnabled(true);
+        // ✔ S’enregistrer comme observateur du modèle
+        ((Observable) modele).addObserver(this);
+
+        // ✔ Vue de la pile (elle s’observe elle-même)
+        this.vuePile = new VuePileCalculatrice(modele);
+
+        setUpGraphics();
+
+        // ✔ Gestion des évènements
+
+        // PUSH via entrée clavier
+        donnee.addActionListener((ActionEvent ae) -> {
+            try {
+                int x = Integer.parseInt(donnee.getText());
+                contr.reactTo(new PushEvent(x));
+            } catch (NumberFormatException ex) {
+                // on ignore
+            }
+        });
+
+        // PUSH via bouton
+        push.addActionListener((ActionEvent ae) -> {
+            try {
+                int x = Integer.parseInt(donnee.getText());
+                contr.reactTo(new PushEvent(x));
+            } catch (NumberFormatException ex) {
+                // on ignore
+            }
+        });
+
+        add.addActionListener((ActionEvent ae) -> contr.reactTo(new AddEvent()));
+        sub.addActionListener((ActionEvent ae) -> contr.reactTo(new SubEvent()));
+        mul.addActionListener((ActionEvent ae) -> contr.reactTo(new MulEvent()));
+        div.addActionListener((ActionEvent ae) -> contr.reactTo(new DivEvent()));
+        clear.addActionListener((ActionEvent ae) -> contr.reactTo(new ClearEvent()));
     }
-    donnee.setText(""); // Vider la zone de saisie.
-  }
 
-  // réaction à la notification, voir update()
-  public void update(Observable o, Object arg) {
-    update();
-  }
+    private void setUpGraphics() {
+        setLayout(new GridLayout(3, 1));
+
+        this.add(vuePile);
+        vuePile.setFocusable(true);
+
+        this.donnee = new JTextField(8);
+        donnee.setToolTipText("zone de saisie des nombres");
+        this.add(donnee);
+
+        this.push = new JButton("push");
+        this.add = new JButton("+");
+        this.sub = new JButton("-");
+        this.mul = new JButton("*");
+        this.div = new JButton("/");
+        this.clear = new JButton("[]");
+
+        boutons = new JPanel();
+        boutons.setLayout(new FlowLayout());
+        boutons.add(push);
+        boutons.add(add);
+        boutons.add(sub);
+        boutons.add(mul);
+        boutons.add(div);
+        boutons.add(clear);
+
+        boutons.setBackground(Color.red);
+        this.add(boutons);
+    }
+
+    public JComponent getInitialFocus() {
+        return donnee;
+    }
+
+    // ✔ Mise à jour des boutons selon la taille de la pile
+    private void updateButtons() {
+
+        if (modele.estPleine()) {
+            push.setEnabled(false);
+        } else {
+            push.setEnabled(true);
+        }
+
+        if (modele.taille() == 0) {
+            clear.setEnabled(false);
+            add.setEnabled(false);
+            sub.setEnabled(false);
+            mul.setEnabled(false);
+            div.setEnabled(false);
+        }
+        else if (modele.taille() == 1) {
+            clear.setEnabled(true);
+            add.setEnabled(false);
+            sub.setEnabled(false);
+            mul.setEnabled(false);
+            div.setEnabled(false);
+        }
+        else { // taille >= 2
+            clear.setEnabled(true);
+            add.setEnabled(true);
+            sub.setEnabled(true);
+            mul.setEnabled(true);
+            div.setEnabled(true);
+        }
+
+        // vider la zone de saisie
+        donnee.setText("");
+    }
+
+    @Override
+    public void update(Observable o, Object arg) {
+        updateButtons();
+    }
 }

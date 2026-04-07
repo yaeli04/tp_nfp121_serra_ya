@@ -2,86 +2,127 @@ package question3;
 
 import java.util.Observable;
 import question3.tp3.PileI;
+import question3.tp3.Pile2;
 import question3.tp3.PilePleineException;
 import question3.tp3.PileVideException;
 
-// Ceci est le modèle de la calculatrice à pile. On délégue les
-// opérations de la pile à une vraie pile, on met en place l'observable.
-// Cette classe représente l'état et les opérations de la calculatrice.
-
 @SuppressWarnings("deprecation")
 public class CalculatriceModele extends Observable implements PileI<Integer>, ICalculatriceModele {
-  // à compléter 
 
-  public CalculatriceModele(PileI<Integer> pile) {
-    super();
-    // à compléter 
-  }
+    private PileI<Integer> pile;
 
-  @Override
-  public void empiler(Integer o) throws PilePleineException {
-    // à compléter, cf question 3 
-  }
+    public CalculatriceModele(PileI<Integer> pile) {
+        super();
+        this.pile = pile;
+    }
 
-  @Override
-  public Integer depiler() throws PileVideException {
-    return 0; // à compléter 
-  }
+    public CalculatriceModele() {
+        this(new Pile2<>());
+    }
 
-  @Override
-  public Integer sommet() throws PileVideException {
-    return 0; // à compléter 
-  }
+    private void notifier() {
+        setChanged();
+        notifyObservers();
+    }
 
-  @Override
-  public int capacite() {
-    return 0; // à compléter 
-  }
+    @Override
+    public void empiler(Integer o) throws PilePleineException {
+        pile.empiler(o);
+        notifier();
+    }
 
-  @Override
-  public int taille() {
-    return 0; // à compléter 
-  }
+    @Override
+    public Integer depiler() throws PileVideException {
+        Integer x = pile.depiler();
+        notifier();
+        return x;
+    }
 
-  @Override
-  public boolean estVide() {
-    return false; // à compléter 
-  }
+    @Override
+    public Integer sommet() throws PileVideException {
+        return pile.sommet();
+    }
 
-  @Override
-  public boolean estPleine() {
-    return false; // à compléter 
-  }
+    @Override
+    public int capacite() {
+        return pile.capacite();
+    }
 
-  @Override
-  public String toString() {
-    return ""; // à compléter 
-  }
+    @Override
+    public int taille() {
+        return pile.taille();
+    }
 
+    @Override
+    public boolean estVide() {
+        return pile.estVide();
+    }
 
-  @Override
-  public void add() throws PileVideException {
-    // compléter 
-  }
+    @Override
+    public boolean estPleine() {
+        return pile.estPleine();
+    }
 
-  @Override
-  public void sub() throws PileVideException {
-    // compléter 
-  }
+    @Override
+    public String toString() {
+        return pile.toString();
+    }
 
-  @Override
-  public void mul() throws PileVideException {
-    // compléter 
-  }
+    // ⭐ Correction : ajout de throws PilePleineException
+    @Override
+    public void add() throws PileVideException, PilePleineException {
+        if (pile.taille() < 2) return;
+        int x = pile.depiler();
+        int y = pile.depiler();
+        pile.empiler(y + x);
+        notifier();
+    }
 
-  @Override
-  public void div() throws PileVideException {
-    // compléter 
-  }
+    // ⭐ Correction : ajout de throws PilePleineException
+    @Override
+    public void sub() throws PileVideException, PilePleineException {
+        if (pile.taille() < 2) return;
+        int x = pile.depiler();
+        int y = pile.depiler();
+        pile.empiler(y - x);
+        notifier();
+    }
 
-  @Override
-  public void clear() {
-    // compléter 
-  }
+    // ⭐ Correction : ajout de throws PilePleineException
+    @Override
+    public void mul() throws PileVideException, PilePleineException {
+        if (pile.taille() < 2) return;
+        int x = pile.depiler();
+        int y = pile.depiler();
+        pile.empiler(y * x);
+        notifier();
+    }
 
+    // ⭐ Correction : ajout de throws PilePleineException
+    @Override
+    public void div() throws PileVideException, PilePleineException {
+        if (pile.taille() < 2) return;
+
+        int x = pile.depiler();
+        if (x == 0) {
+            pile.empiler(x);
+            return;
+        }
+
+        int y = pile.depiler();
+        pile.empiler(y / x);
+        notifier();
+    }
+
+    @Override
+    public void clear() {
+        while (!pile.estVide()) {
+            try {
+                pile.depiler();
+            } catch (PileVideException e) {
+                break;
+            }
+        }
+        notifier();
+    }
 }

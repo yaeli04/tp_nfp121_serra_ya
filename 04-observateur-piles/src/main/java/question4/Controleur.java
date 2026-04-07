@@ -11,31 +11,46 @@ import question4.pileevent.PileEvent;
 import question4.pileevent.PushEvent;
 import question4.pileevent.SubEvent;
 
-/**
- * Décrivez votre classe Controleur ici.
- *
- * @author (votre nom)
- * @version (un numéro de version ou une date)
- */
 public class Controleur {
-  private CalculatriceModele modele;
 
-  public Controleur(CalculatriceModele pile) {
-    super();
-    this.modele = pile;
-  }
+    private CalculatriceModele modele;
 
-  private void pleaseReport(Exception e) {
-    // Signaler que ceci ne devrait pas arriver
-    System.err.println("WARNING: Stack problem. Please Report.");
-    e.printStackTrace();
-  }
+    public Controleur(CalculatriceModele pile) {
+        super();
+        this.modele = pile;
+    }
 
-  // Ceci est la seule méthode *publique* autorisée pour la question 4
-  // Vous ne devez changer ni son nom ni sa signature (sous peine de
-  // faire échouer les tests).
-  public void reactTo(PileEvent ev) {
-    // à compléter
-  }
+    private void pleaseReport(Exception e) {
+        System.err.println("WARNING: Stack problem. Please Report.");
+        e.printStackTrace();
+    }
 
+    // ⭐ La seule méthode publique autorisée
+    public void reactTo(PileEvent ev) {
+        try {
+
+            if (ev instanceof PushEvent pe) {
+                modele.empiler(pe.value);
+            }
+            else if (ev instanceof AddEvent) {
+                modele.add();
+            }
+            else if (ev instanceof SubEvent) {
+                modele.sub();
+            }
+            else if (ev instanceof MulEvent) {
+                modele.mul();
+            }
+            else if (ev instanceof DivEvent) {
+                modele.div();
+            }
+            else if (ev instanceof ClearEvent) {
+                modele.clear();
+            }
+
+        } catch (PileVideException | PilePleineException e) {
+            // Comme dans la question 3 : on signale mais on ne plante pas
+            pleaseReport(e);
+        }
+    }
 }

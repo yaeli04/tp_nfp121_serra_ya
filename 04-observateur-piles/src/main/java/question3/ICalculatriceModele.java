@@ -23,20 +23,18 @@ public interface ICalculatriceModele {
 
   String toString();
 
-  void add() throws PileVideException;
+  // ⭐ Correction : ajout de PilePleineException
+  void add() throws PileVideException, PilePleineException;
 
-  void sub() throws PileVideException;
+  void sub() throws PileVideException, PilePleineException;
 
-  void mul() throws PileVideException;
+  void mul() throws PileVideException, PilePleineException;
 
-  void div() throws PileVideException;
+  void div() throws PileVideException, PilePleineException;
 
   void clear();
 
-  /* Les méthodes venant de Observable. On aurait préféré mettre
-   * un extends ci-dessus mais il n'existe pas d'interface pour
-   * Observable dans la bibliothèque java. */
-
+  // Méthodes d'Observable
   void addObserver(Observer o);
 
   void deleteObserver(Observer o);

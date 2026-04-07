@@ -29,14 +29,35 @@ public class IHMQuestion2_2 extends JFrame {
     setVisible(true);
     enHaut.setBackground(Color.magenta);
 
-    // à compléter à l'identique de la question 2_1, (du copier/coller)...
-    // le bouton A a 3 observateurs jbo1, jbo2 et jbo3
-    // le bouton B a 2 observateurs jbo1 et jbo2
-    // le bouton C a 1 observateur jbo1
-    // à compléter pour la question 2_2 (JMouseObserver)
-    // le bouton A a 1 observateur jmo1
-    // le bouton B a 1 observateur jmo2
-    // le bouton C a 1 observateur jmo3
+        // Donner un nom aux boutons (obligatoire pour les tests)
+    boutonA.setName("A");
+    boutonB.setName("B");
+    boutonC.setName("C");
+
+    // Observateurs de clics (JButtonObserver)
+    JButtonObserver jbo1 = new JButtonObserver("jbo1", contenu);
+    JButtonObserver jbo2 = new JButtonObserver("jbo2", contenu);
+    JButtonObserver jbo3 = new JButtonObserver("jbo3", contenu);
+
+    // Observateurs de souris (JMouseObserver)
+    JMouseObserver jmo1 = new JMouseObserver("jmo1", contenu);
+    JMouseObserver jmo2 = new JMouseObserver("jmo2", contenu);
+    JMouseObserver jmo3 = new JMouseObserver("jmo3", contenu);
+
+    // Bouton A : 3 observateurs clic + 1 souris
+    boutonA.addActionListener(jbo1);
+    boutonA.addActionListener(jbo2);
+    boutonA.addActionListener(jbo3);
+    boutonA.addMouseListener(jmo1);
+
+    // Bouton B : 2 observateurs clic + 1 souris
+    boutonB.addActionListener(jbo1);
+    boutonB.addActionListener(jbo2);
+    boutonB.addMouseListener(jmo2);
+
+    // Bouton C : 1 observateur clic + 1 souris
+    boutonC.addActionListener(jbo1);
+    boutonC.addMouseListener(jmo3);
     
   }
 

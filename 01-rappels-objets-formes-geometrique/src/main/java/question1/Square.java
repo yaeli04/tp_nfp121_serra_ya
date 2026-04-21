@@ -15,6 +15,23 @@ public class Square {
   private String color;
   private boolean isVisible;
 
+  public int getSize() {
+    return size;
+  } 
+  public int getXPosition() {
+    return xPosition;
+  }
+  public int getYPosition() {
+    return yPosition;
+  }
+  public String getColor() {
+    return color;
+  }
+  public boolean getIsVisible() {
+    return isVisible;
+  }
+
+
   /** Create a new square at default position with default color. */
   public Square() {
     size = 30;

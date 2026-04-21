@@ -103,5 +103,13 @@ public class AuditeurCNAMTest {
   }
 
   // Complétez
+  @Test
+public void test_appels_supplementaires() {
+    AuditeurCNAM a = new AuditeurCNAM("Test", "Test", "00000");
 
+    a.login();
+    a.nom();
+    a.prenom();
+    a.toString();
+}
 }

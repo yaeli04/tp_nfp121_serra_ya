@@ -36,8 +36,39 @@ public class AuditeurCNAM {
    */
 
   public String login() {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
-  }
+   // throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+   // nom sans accents
+    String nomSansAccents = nom
+        .toLowerCase()
+        .replaceAll("[àâä]", "a")
+        .replaceAll("[éèêë]", "e")
+        .replaceAll("[îï]", "i")
+        .replaceAll("[ôö]", "o")
+        .replaceAll("[ùûü]", "u")
+        .replaceAll("[ç]", "c");
+
+    // remplacer caractères non alphabétiques par _
+    nomSansAccents = nomSansAccents.replaceAll("[^a-z]", "_");
+
+    // 6 premières lettres
+    String six = nomSansAccents.substring(0, Math.min(6, nomSansAccents.length()));
+
+    // prénom sans accents
+    String prenomSansAccents = prenom
+        .toLowerCase()
+        .replaceAll("[àâä]", "a")
+        .replaceAll("[éèêë]", "e")
+        .replaceAll("[îï]", "i")
+        .replaceAll("[ôö]", "o")
+        .replaceAll("[ùûü]", "u")
+        .replaceAll("[ç]", "c");
+
+    // première lettre du prénom
+    String initiale = prenomSansAccents.substring(0, 1);
+
+    return six + "_" + initiale;
+}
+
 
   /**
    * lecture du nom de l'auditeur
@@ -45,7 +76,8 @@ public class AuditeurCNAM {
    * @return son nom
    */
   public String nom() {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    //throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return nom; 
   }
 
   /**
@@ -54,7 +86,8 @@ public class AuditeurCNAM {
    * @return son nom
    */
   public String prenom() {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+   // throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return prenom;
   }
 
   /**
@@ -63,7 +96,8 @@ public class AuditeurCNAM {
    * @return son nom
    */
   public String matricule() {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    //throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return matricule;
   }
 
   /**

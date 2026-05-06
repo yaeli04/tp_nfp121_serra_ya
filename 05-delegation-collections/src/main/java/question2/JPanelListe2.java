@@ -41,6 +41,8 @@ public class JPanelListe2 extends JPanel implements Observer {
     controleur = new Controleur2(modele, this);
     setUpGraphics(); // mise en page
     modele.addObserver(this);
+    textearea.setText(modele.getTexte());
+
 
     //    if (liste != null && occurrences != null) {
     //      afficheur.setText(liste.getClass().getName() + " et " +
@@ -53,7 +55,39 @@ public class JPanelListe2 extends JPanel implements Observer {
 
     boutonRechercher.addActionListener(
         new GenericListener((String s) -> controleur.reactToRechercher(s)));
-    // À compléter.
+    // compléter.
+ordreCroissant.addItemListener(
+    e -> {
+        if (ordreCroissant.getState()) {
+            controleur.reactToCroissant();
+            afficheur.setText("tri croissant effectué");
+        }
+    }
+);
+
+boutonRetirer.addActionListener(
+    new GenericListener((String s) -> controleur.reactToRetirer(s))
+);
+
+ordreDecroissant.addItemListener(
+    e -> {
+        if (ordreDecroissant.getState()) {
+            controleur.reactToDecroissant();
+            afficheur.setText("tri décroissant effectué");
+        }
+    }
+);
+
+boutonOccurrences.addActionListener(
+    new GenericListener((String s) -> controleur.reactToOccurrences(s))
+);
+
+boutonAnnuler.addActionListener(
+    e -> {
+        controleur.reactToannuler(); 
+    }
+);
+
     this.textearea.setLineWrap(true);
     this.update(modele, null);
   }
@@ -102,9 +136,11 @@ public class JPanelListe2 extends JPanel implements Observer {
     return saisie;
   }
 
-  public void update(Observable obs, Object arg) {
-    textearea.setText(modele.getTexte().toString());
-  }
+@Override
+public void update(Observable o, Object arg) {
+    textearea.setText(modele.getTexte());
+}
+
 
   // Un listener spécialisé qui lit la saisie et affiche dans l'afficheur le message retourné par le
   // contrôleur. Le constructeur prend une Function en paramètre (lambda possible).

@@ -5,7 +5,8 @@ import java.util.TreeSet;
 
 public class TreeSetFactory<E extends Comparable<E>> implements Factory<Set<E>> {
 
-  public Set<E> create() {
-    return null; // À compléter. 
-  }
+  @Override
+    public Set<E> create() {
+        return new TreeSet<>();
+    }
 }

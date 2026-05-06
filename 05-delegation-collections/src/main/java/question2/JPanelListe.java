@@ -31,13 +31,17 @@ public class JPanelListe extends JPanel implements Observer {
 
   private JButton boutonOccurrences = new JButton("occurrence");
 
-  private JTextArea textarea = new JTextArea();
+  private JTextArea textearea = new JTextArea();
 
   private ModeleTexte modele;
   private Controleur controleur;
 
   // private List<String> liste;
   // private Map<String, Integer> occurrences;
+
+  public JPanelListe() {
+    this("you are the best you are the best");
+}
 
   /** ne pas modifier les éléments de l'IHM, les tests les utilisent .... */
   public JPanelListe(String texte) {
@@ -46,6 +50,8 @@ public class JPanelListe extends JPanel implements Observer {
     controleur = new Controleur(modele, this);
     setUpGraphics(); // mise en page
     modele.addObserver(this);
+    textearea.setText(modele.getTexte());
+
 
     //    if (liste != null && occurrences != null) {
     //      afficheur.setText(liste.getClass().getName() + " et " +
@@ -59,6 +65,29 @@ public class JPanelListe extends JPanel implements Observer {
     boutonRechercher.addActionListener(
         new GenericListener((String s) -> controleur.reactToRechercher(s)));
     // À compléter.
+    boutonRetirer.addActionListener(
+    new GenericListener((String s) -> controleur.reactToRetirer(s))
+);
+ordreCroissant.addItemListener(
+    e -> {
+        if (ordreCroissant.getState()) {
+            controleur.reactToCroissant();   // pas de String retourné
+            afficheur.setText("tri croissant effectué");
+        }
+    }
+);
+ordreDecroissant.addItemListener(
+    e -> {
+        if (ordreDecroissant.getState()) {
+            controleur.reactToDecroissant();
+            afficheur.setText("tri décroissant effectué");
+        }
+    }
+);
+boutonOccurrences.addActionListener(
+    new GenericListener((String s) -> controleur.reactToOccurrences(s))
+);
+
     this.update(modele, null);
   }
 
@@ -93,11 +122,12 @@ public class JPanelListe extends JPanel implements Observer {
     cmd.add(panelSaisie);
     cmd.add(panelBoutons);
 
-    textarea.setToolTipText("Zone d'affichage du texte");
-    textarea.setLineWrap(true);
+    textearea.setToolTipText("Zone d'affichage du texte");
+    textearea.setLineWrap(true);
     setLayout(new BorderLayout());
     add(cmd, "North");
-    add(textarea, "Center");
+    add(textearea, "Center");
+
   }
 
   // Le composant devant avoir le focus au démarrage
@@ -105,9 +135,15 @@ public class JPanelListe extends JPanel implements Observer {
     return saisie;
   }
 
-  public void update(Observable obs, Object arg) {
-    textarea.setText(modele.getTexte().toString());
-  }
+  @Override
+public void update(Observable o, Object arg) {
+    textearea.setText(modele.getTexte());
+}
+
+public String getTexte() {
+    return textearea.getText();
+}
+
 
   // Un listener spécialisé qui lit la saisie et affiche dans l'afficheur le message retourné par le
   // contrôleur. Le constructeur prend une Function en paramètre (lambda possible).

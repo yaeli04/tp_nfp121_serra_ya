@@ -79,43 +79,63 @@ public class IHMTestEnsemble extends JFrame {
     button1.setBackground(java.awt.Color.red);
     button1.setName("union");
     button1.addActionListener(
-        null // à compléter, par une instance de
+      // à compléter, par une instance de
         // classe anonyme, usage de
         // unionActionPerformed voir en bas de
         // page
-        );
+       new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            unionActionPerformed(evt);
+        }
+    }
+);
 
     panel3.add(button1);
     button2 = new JButton("intersection");
     button2.setBackground(java.awt.Color.yellow);
     button2.setName("intersection");
     button2.addActionListener(
-        null // à compléter, par une instance de
+         // à compléter, par une instance de
         // classe anonyme,
         // intersectionActionPerformed voir en
         // bas de page
-        );
-
+          new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            intersectionActionPerformed(evt);
+        }
+    }
+);
+        
     panel3.add(button2);
     button3 = new JButton("difference");
     button3.setBackground(java.awt.Color.pink);
     button3.setActionCommand("difference");
     button3.setName("difference");
     button3.addActionListener(
-        null // à compléter, par une instance de
+      // à compléter, par une instance de
         // classe anonyme, usage de
         // differenceActionPerformed voir en bas
         // de page
+          new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            differenceActionPerformed(evt);
+        }
+    }
         );
     panel3.add(button3);
     button4 = new JButton("diffSymetrique");
     button4.setBackground(java.awt.Color.cyan);
     button4.setName("diffSymetrique");
     button4.addActionListener(
-        null // à compléter, par une instance de
+       // à compléter, par une instance de
         // classe anonyme, usgae de
         // diffSymetriqueActionPerformed voir en
         // bas de page
+        new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            diffSymetriqueActionPerformed(evt);
+        }
+    }
         );
 
     panel3.add(button4);
@@ -140,14 +160,27 @@ public class IHMTestEnsemble extends JFrame {
   } // GEN-END:initComponents
 
   private Ensemble<String> getSet(JTextField saisie) {
-    Ensemble<String> e = new Ensemble<String>();
-    java.util.StringTokenizer st = new java.util.StringTokenizer(saisie.getText(), " ,.:/-;");
-    while (st.hasMoreTokens()) {
-      e.add(st.nextToken());
-    }
-    return e;
-  }
+    Ensemble<String> e = new Ensemble<>();
 
+    String txt = saisie.getText().trim();
+
+    // enlever les crochets
+    if (txt.startsWith("[")) txt = txt.substring(1);
+    if (txt.endsWith("]")) txt = txt.substring(0, txt.length() - 1);
+
+    // ensemble vide
+    if (txt.trim().isEmpty()) return e;
+
+    // découper sur les espaces
+    for (String s : txt.split("\\s+")) {
+        e.add(s);
+    }
+
+    return e;
+}
+
+
+    
   // ne pas modifier ces lignes
   private void differenceActionPerformed(
       java.awt.event.ActionEvent evt) { // GEN-FIRST:event_differenceActionPerformed

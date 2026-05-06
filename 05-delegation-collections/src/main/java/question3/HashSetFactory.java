@@ -5,7 +5,8 @@ import java.util.Set;
 
 public class HashSetFactory<E> implements Factory<Set<E>> {
 
-  public Set<E> create() {
-    return null;// À compléter. 
-  }
+    @Override
+    public Set<E> create() {
+        return new HashSet<>();
+    }
 }

@@ -1,8 +1,15 @@
 package question2;
 
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.StringTokenizer;
+
+
 public class Chapitre2CoreJava2 {
   public static final String CHAPITRE2 =
-      "Core Java 2, Volume II"
+    "Core Java 2, Volume II"
           + "\n"
           + "\n"
           + "by Cay S. Horstmann and Gary Cornell"
@@ -583,6 +590,24 @@ public class Chapitre2CoreJava2 {
           + "     Object removeFirst() "
           + "\n"
           + "     Object removeLast() "
-          + "\n"
-          + "remove and return the element at the beginning or the end of the list. ";
+          + "\n"       + "remove and return the element at the beginning or the end of the list. ";
+
+    public static List<String> listeDesMots() {
+        List<String> liste = new LinkedList<>();
+        StringTokenizer st = new StringTokenizer(CHAPITRE2, " ,.:;/-");
+        while (st.hasMoreTokens()) {
+            liste.add(st.nextToken());
+        }
+        return liste;
+    }
+
+    public static Map<String, Integer> occurrencesDesMots(List<String> listeDesMots) {
+        Map<String, Integer> map = new HashMap<>();
+        for (String mot : listeDesMots) {
+            map.put(mot, map.getOrDefault(mot, 0) + 1);
+        }
+        return map;
+    }
+    
 }
+

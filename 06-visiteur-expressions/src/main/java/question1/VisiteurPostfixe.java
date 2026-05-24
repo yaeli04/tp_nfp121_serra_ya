@@ -17,8 +17,55 @@ public class VisiteurPostfixe extends VisiteurParDefaut<String> {
   }
 
   public String visite(Constante c) {
-    return "TODO"; 
+    return Integer.toString(c.valeur());
   }
-
   // Compléter 
+@Override
+public String visite(Variable v) {
+    return v.nom();
+}
+@Override
+public String visite(Addition a) {
+    return "(" + a.op1().accepter(this) + "," + a.op2().accepter(this) + ")+";
+}
+
+@Override
+public String visite(Soustraction s) {
+    return "(" + s.op1().accepter(this) + "," + s.op2().accepter(this) + ")-";
+}
+
+@Override
+public String visite(Multiplication m) {
+    return "(" + m.op1().accepter(this) + "," + m.op2().accepter(this) + ")*";
+}
+
+@Override
+public String visite(Division d) {
+    return "(" + d.op1().accepter(this) + "," + d.op2().accepter(this) + ")/";
+}
+
+@Override
+public String visite(Moins m) {
+    return "(" + m.op().accepter(this) + ")-";
+}
+
+@Override
+public String visite(Factoriel f) {
+    return "(" + f.op().accepter(this) + ")!";
+}
+
+@Override
+public String visite(FonctionJava f) {
+    // Pas utilisé dans les tests, mais on met une version correcte
+    StringBuilder sb = new StringBuilder("(");
+    boolean first = true;
+    for (Expression e : f.exp()) {
+        if (!first) sb.append(",");
+        first = false;
+        sb.append(e.accepter(this));
+    }
+    sb.append(")").append(f.nom());
+    return sb.toString();
+}
+
 }

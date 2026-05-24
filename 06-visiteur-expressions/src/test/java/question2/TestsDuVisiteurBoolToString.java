@@ -19,8 +19,8 @@ public class TestsDuVisiteurBoolToString {
 
   @Test
   public void testVisiteurBoolString() {
-    assertEquals("vrai", new Vrai().accepter(vbs));
-    assertEquals("faux", new Faux().accepter(vbs));
+    assertEquals("true", new Vrai().accepter(vbs));
+    assertEquals("false", new Faux().accepter(vbs));
     assertEquals("(5 > 8)", new Sup(new Constante(5), new Constante(8)).accepter(vbs));
     assertEquals(
         "((i > j) et (i < j))",

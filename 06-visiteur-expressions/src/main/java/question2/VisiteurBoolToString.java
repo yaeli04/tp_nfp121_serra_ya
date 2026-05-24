@@ -5,39 +5,47 @@ import question1.VisiteurExpression;
 public class VisiteurBoolToString extends VisiteurExpressionBooleenne<String> {
   private VisiteurExpression<String> ve;
 
-  public VisiteurBoolToString(VisiteurExpression<String> ve) {
-    this.ve = ve;
-  }
+public VisiteurBoolToString(VisiteurExpression<String> ve) {
+  this.ve = ve;
+}
+@Override
+public String visite(Vrai v) {
+  return "true";
+}
 
-  public String visite(Vrai v) {
-    return "TODO"; 
-  }
+@Override
+public String visite(Faux f) {
+  return "false";
+}
 
-  public String visite(Faux f) {
-    return "TODO"; 
-  }
+@Override
+public String visite(Non n) {
+  return "non(" + n.bop().accepter(this) + ")";
+}
 
-  public String visite(Non n) {
-    return "TODO"; 
-  }
+@Override
+public String visite(Ou ou) {
+  return "(" + ou.bop1().accepter(this) + " ou " + ou.bop2().accepter(this) + ")";
+}
 
-  public String visite(Ou ou) {
-    return "TODO"; 
-  }
+@Override
+public String visite(Et et) {
+  return "(" + et.bop1().accepter(this) + " et " + et.bop2().accepter(this) + ")";
+}
 
-  public String visite(Et et) {
-    return "TODO"; 
-  }
+@Override
+public String visite(Sup sup) {
+    return "(" + sup.op1().accepter(ve) + " > " + sup.op2().accepter(ve) + ")";
+}
 
-  public String visite(Sup sup) {
-    return "TODO"; 
-  }
+@Override
+public String visite(Egal eg) {
+    return "(" + eg.op1().accepter(ve) + " = " + eg.op2().accepter(ve) + ")";
+}
 
-  public String visite(Egal eg) {
-    return "TODO"; 
-  }
+@Override
+public String visite(Inf inf) {
+    return "(" + inf.op1().accepter(ve) + " < " + inf.op2().accepter(ve) + ")";
+}
 
-  public String visite(Inf inf) {
-    return "TODO"; 
-  }
 }

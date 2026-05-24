@@ -10,34 +10,34 @@ public class VisiteurBoolEvaluation extends VisiteurExpressionBooleenne<Boolean>
   }
 
   public Boolean visite(Vrai v) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return true; 
   }
 
   public Boolean visite(Faux f) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return false; 
   }
 
   public Boolean visite(Non n) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return ! n.bop().accepter(this);
   }
 
   public Boolean visite(Ou ou) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return ou.bop1().accepter(this) || ou.bop2().accepter(this);
   }
 
   public Boolean visite(Et et) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return et.bop1().accepter(this) && et.bop2().accepter(this);
   }
 
   public Boolean visite(Sup sup) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return sup.op1().accepter(ve) > sup.op2().accepter(ve);
   }
 
   public Boolean visite(Egal eg) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return eg.op1().accepter(ve).equals(eg.op2().accepter(ve));
   }
 
   public Boolean visite(Inf inf) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return inf.op1().accepter(ve) < inf.op2().accepter(ve);
   }
 }

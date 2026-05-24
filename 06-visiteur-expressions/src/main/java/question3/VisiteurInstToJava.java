@@ -49,7 +49,9 @@ public class VisiteurInstToJava extends VisiteurInstruction<String> {
     return this.vi.contexte();
   }
 
-
+   private String tab() {
+        return " ".repeat(tabulations);
+  }
   /**
    * Visite d'une instance de la classe Affectation.
    *
@@ -57,7 +59,7 @@ public class VisiteurInstToJava extends VisiteurInstruction<String> {
    * @return a := exp
    */
   public String visite(Affectation a) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return tab() + a.v().nom() + " = " + a.exp().accepter(vi) + ";" + lineSeparator;
   }
 
   /**
@@ -67,34 +69,110 @@ public class VisiteurInstToJava extends VisiteurInstruction<String> {
    * @return i1;i2
    */
   public String visite(Sequence seq) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return seq.i1().accepter(this) + seq.i2().accepter(this);
   }
 
   public String visite(Selection sel) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
-  }
+      StringBuilder sb = new StringBuilder();
 
-  public String visite(TantQue tq) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
-  }
+        sb.append(tab())
+          .append("if (")
+          .append(sel.cond().accepter(vb))
+          .append(") {")
+          .append(lineSeparator);
 
-  public String visite(Pour pour) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
-  }
+        tabulations += TAB;
+        sb.append(sel.i1().accepter(this));
+        tabulations -= TAB;
+         if (sel.i2() != null) {
+            sb.append(tab()).append("} else {").append(lineSeparator);
+            tabulations += TAB;
+            sb.append(sel.i2().accepter(this));
+            tabulations -= TAB;
+        }
+
+        sb.append(tab()).append("}").append(lineSeparator);
+
+        return sb.toString();
+    }
+
+@Override
+public String visite(TantQue tq) {
+    StringBuilder sb = new StringBuilder();
+
+    sb.append(tab())
+      .append("while (")
+      .append(tq.cond().accepter(vb))
+      .append(") {")
+      .append(lineSeparator);
+
+    tabulations += TAB;
+    sb.append(tq.i1().accepter(this));
+    tabulations -= TAB;
+
+    sb.append(tab()).append("}").append(lineSeparator);
+
+    return sb.toString();
+}
+
+@Override
+public String visite(Pour p) {
+    String init = p.init().accepter(this).trim();
+    init = init.substring(0, init.length() - 1); // enlever le ;
+
+    String inc = p.inc().accepter(this).trim();
+    inc = inc.substring(0, inc.length() - 1); // enlever le ;
+
+    StringBuilder sb = new StringBuilder();
+
+    sb.append(tab())
+      .append("for (")
+      .append(init)
+      .append("; ")
+      .append(p.cond().accepter(vb))
+      .append("; ")
+      .append(inc)
+      .append(") {")
+      .append(lineSeparator);
+
+    tabulations += TAB;
+    sb.append(p.i1().accepter(this));
+    tabulations -= TAB;
+
+    sb.append(tab()).append("}").append(lineSeparator);
+
+    return sb.toString();
+}
+
 
   public String visite(Afficher a) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+     return tab() + "System.out.println(" + a.exp().accepter(vi) + ");" + lineSeparator;
   }
 
   public String visite(Assertion a) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+   return tab() + "assert " + a.cond().accepter(vb) + ";" + lineSeparator;
   }
 
   public String visite(AppelJava a) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+ StringBuilder sb = new StringBuilder();
+
+        sb.append(tab())
+          .append("Math.")
+          .append(a.nom())
+          .append("(");
+
+        Expression[] exps = a.exp();
+        for (int i = 0; i < exps.length; i++) {
+            sb.append(exps[i].accepter(vi));
+            if (i < exps.length - 1) sb.append(", ");
+        }
+
+        sb.append(");").append(lineSeparator);
+
+        return sb.toString();
   }
 
   public String visite(Vide v) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+     return tab() + ";" + lineSeparator;
   }
 }

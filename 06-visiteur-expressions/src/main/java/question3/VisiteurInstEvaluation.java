@@ -45,7 +45,9 @@ public class VisiteurInstEvaluation extends VisiteurInstruction<Contexte> {
    * @return la mémoire résultante
    */
   public Contexte visite(Affectation a) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+   int valeur = a.exp().accepter(vi);
+   contexte().ecrire(a.v().nom(), valeur);
+   return contexte();
   }
 
   /**
@@ -62,7 +64,9 @@ public class VisiteurInstEvaluation extends VisiteurInstruction<Contexte> {
    * @return la mémoire résultante
    */
   public Contexte visite(Sequence seq) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+      seq.i1().accepter(this);
+        seq.i2().accepter(this);
+        return contexte();
   }
 
   /**
@@ -85,8 +89,14 @@ public class VisiteurInstEvaluation extends VisiteurInstruction<Contexte> {
    * @return la mémoire résultante
    */
   public Contexte visite(Selection sel) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
-  }
+    boolean cond = sel.cond().accepter(vb);
+        if (cond) {
+            sel.i1().accepter(this);
+        } else if (sel.i2() != null) {
+            sel.i2().accepter(this);
+        }
+        return contexte();
+    }
 
   /**
    * La boucle tantque(Bexp,I1)<br>
@@ -105,9 +115,13 @@ public class VisiteurInstEvaluation extends VisiteurInstruction<Contexte> {
    * @param tq une itération de la classe tantque
    * @return la mémoire résultante
    */
-  public Contexte visite(TantQue tq) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
-  }
+public Contexte visite(TantQue tq) {
+    if (!tq.cond().accepter(vb)) {
+        return contexte();
+    }
+    new Sequence(tq.i1(), tq).accepter(this);
+    return contexte();
+}
 
   /**
    * La boucle pour(init,Bexp,inc)I1<br>
@@ -120,9 +134,20 @@ public class VisiteurInstEvaluation extends VisiteurInstruction<Contexte> {
    * @param pour une itération de la classe Pour
    * @return la mémoire résultante
    */
-  public Contexte visite(Pour pour) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
-  }
+  
+public Contexte visite(Pour p) {
+    Instruction desugared =
+        new Sequence(
+            p.init(),
+            new TantQue(
+                p.cond(),
+                new Sequence(p.i1(), p.inc())
+            )
+        );
+
+    desugared.accepter(this);
+    return contexte();
+}
 
   /**
    * L'affichage<br>
@@ -137,9 +162,10 @@ public class VisiteurInstEvaluation extends VisiteurInstruction<Contexte> {
    * @return la mémoire intacte
    */
   public Contexte visite(Afficher a) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
-  }
-
+    int valeur = a.exp().accepter(vi);
+        System.out.println(valeur);
+        return contexte();
+    }
   /**
    * Une assertion, si celle-ci échoue une exception est levée, emploi de la clause <a
    * href=http://java.sun.com/j2se/1.5.0/docs/guide/language/assert.html>assert</a> Expr ;
@@ -149,8 +175,12 @@ public class VisiteurInstEvaluation extends VisiteurInstruction<Contexte> {
    * @throws une exception AssertionError
    */
   public Contexte visite(Assertion a) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
-  }
+    boolean ok = a.cond().accepter(vb);
+        if (!ok) {
+            throw new AssertionError("Assertion échouée : " + a);
+        }
+        return contexte();
+    }
 
   /**
    * Un appel d'une méthode statiques de Java,
@@ -158,11 +188,30 @@ public class VisiteurInstEvaluation extends VisiteurInstruction<Contexte> {
    * @param a undescription d'un appel de java, nom, et paramètres (: des entiers)
    * @return la mémoire éventuellement modifiée ?
    */
+  @Override
   public Contexte visite(AppelJava a) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
-  }
+    try {
+        // Évaluer les arguments
+     Expression[] exps = a.exp();
+     Object[] args = new Object[exps.length];
+     Class<?>[] types = new Class<?>[exps.length];
+
+     for (int i = 0; i < exps.length; i++) {
+     args[i] = exps[i].accepter(vi);  // valeur entière
+     types[i] = int.class;            // tous les paramètres sont des int
+    }
+    // Appel d'une méthode statique de java.lang.Math
+    java.lang.reflect.Method m = Math.class.getMethod(a.nom(), types);
+    m.invoke(null, args);
+
+    } catch (Exception e) {
+        throw new RuntimeException("Erreur dans AppelJava : " + a.nom(), e);
+    }
+
+    return contexte();
+}
 
   public Contexte visite(Vide v) {
-    throw new RuntimeException("Pas_encore_implante"); // REMPLIR ICI
+    return contexte();
   }
 }
